@@ -1,6 +1,6 @@
 # Redesign Website Publik, Tahap 1: Fondasi dan Galeri Sertifikasi
 
-Status: menunggu persetujuan Danar
+Status: disetujui Danar, 2026-12-23
 
 ## Tujuan
 
