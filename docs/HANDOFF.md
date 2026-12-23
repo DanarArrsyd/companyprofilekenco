@@ -14,11 +14,12 @@ PR #2 `fix/media-pages-settings` and PR #3 `feat/public-redesign-phase-1`, merge
 - 07a7794 fix(settings): remove the maintenance switch that did nothing
 - 2f569f0 fix(pages): serve pages created in the CMS
 - PR #4 `fix/empty-translation-titles`: capability pages titled `[]`; merged and on staging 2026-12-23, not yet on production.
+- `feat/public-redesign-phase-2` (local, not pushed): Capabilities panels, detail page and Facilities rebuilt; spec and plan `2026-12-23-public-redesign-phase-2*` in docs/superpowers; tests and headless Chrome checks passed.
 ## In progress
 - Nothing.
 ## Next step
 1. Production release of main (Danar triggers it): `gh workflow run deploy-production.yml --ref main -f mode=update -f confirm=DEPLOY-PRODUCTION-UPDATE`. First check the CMS Pages list on production: published test pages become publicly reachable.
-   Then redesign phase 2 (Capabilities and Facilities) on `feat/public-redesign-phase-2`: Danar chose style A; the spec `docs/superpowers/specs/2026-12-23-public-redesign-phase-2-design.md` waits for approval, then plan and build. Phases and rules: `docs/superpowers/specs/2026-12-23-public-redesign-phase-1-design.md`.
+   Then PR and staging for redesign phase 2; after Danar approves it there, phase 3 (Home and Company). Phases and rules: `docs/superpowers/specs/2026-12-23-public-redesign-phase-1-design.md`.
 2. `users.manage` can grant Super Admin; an admin password reset keeps old sessions alive.
 3. Contact and apply share one 5/min limiter per IP; check which IP the server sees behind the CDN.
 4. CI: run `npm run test:js` and Pint, move to Node 22.

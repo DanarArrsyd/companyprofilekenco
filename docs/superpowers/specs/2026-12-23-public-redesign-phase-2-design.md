@@ -1,6 +1,6 @@
 # Redesign Website Publik, Tahap 2: Kapabilitas dan Fasilitas
 
-Status: menunggu persetujuan Danar, 2026-12-23
+Status: disetujui Danar, 2026-12-23
 Lanjutan dari: `2026-12-23-public-redesign-phase-1-design.md` (aturan bersama tetap berlaku)
 
 ## Tujuan
