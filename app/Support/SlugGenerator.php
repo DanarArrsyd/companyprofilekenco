@@ -12,10 +12,10 @@ class SlugGenerator
      * Includes soft-deleted rows in the uniqueness check since the
      * database column itself is unique regardless of trashed state.
      */
-    public static function unique(string $table, string $value, ?int $ignoreId = null, string $column = 'slug'): string
+    public static function unique(string $table, string $value, ?int $ignoreId = null, string $column = 'slug', string $prefix = ''): string
     {
-        $base = Str::slug($value);
-        $slug = $base !== '' ? $base : Str::random(8);
+        $base = $prefix.(Str::slug($value) ?: Str::lower(Str::random(8)));
+        $slug = $base;
         $suffix = 1;
 
         while (

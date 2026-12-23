@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Minimal reusable upload foundation — safe storage for images and
@@ -20,6 +21,8 @@ class MediaUploadService
      * camera/phone uploads routinely arrive several times over it.
      */
     private const MAX_DIMENSION = 2000;
+
+    private const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp'];
 
     /**
      * Store a public image (jpg/jpeg/png/webp) and return its relative path.
@@ -69,14 +72,22 @@ class MediaUploadService
     /**
      * Replace the file at an existing Media Library path in place, so any
      * stored reference to that path keeps resolving to the new content.
-     * Unlike a new upload, the path (and its extension) can't change here.
+     * The path (and its extension) can't change here, so an image in another
+     * format is re-encoded to the format the path promises.
+     *
+     * @throws ValidationException when the image cannot be converted.
      */
     public function replacePublicFile(string $existingPath, UploadedFile $file): void
     {
-        Storage::disk('public')->put($existingPath, file_get_contents($file->getRealPath()));
+        $extension = strtolower(pathinfo($existingPath, PATHINFO_EXTENSION));
+        $image = in_array($extension, self::IMAGE_EXTENSIONS, true) ? $this->loadImage($file->getRealPath()) : null;
 
-        if (str_starts_with($file->getMimeType() ?: '', 'image/')) {
-            $this->resizeInPlace($existingPath);
+        if ($image) {
+            $this->writeImage($image, Storage::disk('public')->path($existingPath), $extension);
+        } elseif (pathinfo($this->safeFilename($file), PATHINFO_EXTENSION) === ($extension === 'jpeg' ? 'jpg' : $extension)) {
+            Storage::disk('public')->put($existingPath, file_get_contents($file->getRealPath()));
+        } else {
+            throw ValidationException::withMessages(['file' => "This file could not be converted to {$extension}. Upload a {$extension} file instead."]);
         }
 
         // Same path, new pixels: stale responsive copies must be rebuilt.
@@ -144,22 +155,15 @@ class MediaUploadService
      */
     private function optimizeNewUpload(string $path): ?string
     {
-        $image = $this->readImage($path);
+        $disk = Storage::disk('public');
+        $image = $this->loadImage($disk->path($path));
 
         if (! $image) {
             return null;
         }
 
-        $image = $this->constrainDimensions($image);
-
-        $disk = Storage::disk('public');
         $webpPath = preg_replace('/\.[^.]+$/', '.webp', $path);
-
-        try {
-            imagewebp($image, $disk->path($webpPath), 82);
-        } finally {
-            imagedestroy($image);
-        }
+        $this->writeImage($image, $disk->path($webpPath), 'webp');
 
         if ($webpPath !== $path) {
             $disk->delete($path);
@@ -168,31 +172,13 @@ class MediaUploadService
         return $webpPath;
     }
 
-    /**
-     * Re-encode an image at its existing path/format, downscaling it if
-     * it's larger than MAX_DIMENSION. Used for in-place replacement, where
-     * the path (and therefore the format) must stay exactly as it was.
-     */
-    private function resizeInPlace(string $path): void
+    private function writeImage(\GdImage $image, string $fullPath, string $extension): void
     {
-        $image = $this->readImage($path);
-
-        if (! $image) {
-            return;
-        }
-
-        $image = $this->constrainDimensions($image);
-
-        $disk = Storage::disk('public');
-        $fullPath = $disk->path($path);
-        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-
         try {
             match ($extension) {
                 'jpg', 'jpeg' => imagejpeg($image, $fullPath, 85),
                 'png' => imagepng($image, $fullPath),
                 'webp' => imagewebp($image, $fullPath, 82),
-                default => null,
             };
         } finally {
             imagedestroy($image);
@@ -200,25 +186,25 @@ class MediaUploadService
     }
 
     /**
-     * Best-effort image read. Returns null (caller keeps the file
-     * untouched) when GD/WebP support is missing or the file isn't a
-     * format we know how to decode — optimization must never block or
-     * corrupt an upload.
+     * Best-effort image read, ready to store: upright and no larger than
+     * MAX_DIMENSION. The format comes from the content, not the file name.
+     * Returns null (caller keeps the file untouched) when GD/WebP support is
+     * missing or the file isn't a format we know how to decode —
+     * optimization must never block or corrupt an upload.
      */
-    private function readImage(string $path): ?\GdImage
+    private function loadImage(string $fullPath): ?\GdImage
     {
         if (! extension_loaded('gd') || ! function_exists('imagewebp')) {
             return null;
         }
 
         try {
-            $fullPath = Storage::disk('public')->path($path);
-            $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+            $type = @getimagesize($fullPath)[2] ?? null;
 
-            $image = match ($extension) {
-                'jpg', 'jpeg' => @imagecreatefromjpeg($fullPath),
-                'png' => @imagecreatefrompng($fullPath),
-                'webp' => @imagecreatefromwebp($fullPath),
+            $image = match ($type) {
+                IMAGETYPE_JPEG => @imagecreatefromjpeg($fullPath),
+                IMAGETYPE_PNG => @imagecreatefrompng($fullPath),
+                IMAGETYPE_WEBP => @imagecreatefromwebp($fullPath),
                 default => null,
             };
 
@@ -227,6 +213,12 @@ class MediaUploadService
             }
 
             imagepalettetotruecolor($image);
+            $image = $this->constrainDimensions($image);
+
+            if ($type === IMAGETYPE_JPEG) {
+                $image = $this->applyOrientation($image, $fullPath);
+            }
+
             imagealphablending($image, true);
             imagesavealpha($image, true);
 
@@ -234,6 +226,33 @@ class MediaUploadService
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    /**
+     * Phones store portrait photos sideways plus an EXIF note on how to turn
+     * them. Re-encoding drops that note, so turn the pixels themselves.
+     */
+    private function applyOrientation(\GdImage $image, string $fullPath): \GdImage
+    {
+        $orientation = function_exists('exif_read_data') ? (@exif_read_data($fullPath)['Orientation'] ?? 1) : 1;
+
+        // Degrees are counter-clockwise, as imagerotate() expects.
+        $degrees = match ($orientation) {
+            3, 4 => 180,
+            5, 6 => 270,
+            7, 8 => 90,
+            default => 0,
+        };
+
+        if ($degrees !== 0) {
+            $image = imagerotate($image, $degrees, 0) ?: $image;
+        }
+
+        if (in_array($orientation, [2, 4, 5, 7], true)) {
+            imageflip($image, IMG_FLIP_HORIZONTAL);
+        }
+
+        return $image;
     }
 
     private function constrainDimensions(\GdImage $image): \GdImage

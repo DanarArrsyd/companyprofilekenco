@@ -279,7 +279,7 @@ function DetailPanel({
                                         ref={replaceInput}
                                         id={`replace_file_${item.id}`}
                                         type="file"
-                                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                                        accept={/\.pdf$/i.test(item.path) ? 'application/pdf' : 'image/jpeg,image/png,image/webp'}
                                         onChange={(event) => replaceForm.setData('file', event.target.files?.[0] ?? null)}
                                         className="mt-3 block w-full text-sm text-slate-700 file:mr-3 file:rounded file:border file:border-border file:bg-surface file:px-3 file:py-2 file:text-sm file:font-medium file:text-foreground hover:file:bg-muted"
                                     />

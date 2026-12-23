@@ -81,6 +81,10 @@ const MODULES: Record<string, FieldHelp> = {
     'milestones:order': { hint: 'Only matters when two milestones share a year: lower numbers come first.', example: '0' },
 
     'pages:title': { example: 'About Us' },
+    'pages:slug': {
+        hint: 'The last part of the address: "sustainability" is published at /company/sustainability. Leave empty to build it from the title. It cannot be changed later.',
+        example: 'sustainability',
+    },
 
     'quality-content:title': { example: 'Quality Control Process' },
     'quality-content:summary': { hint: 'One or two sentences shown on the Quality page.', example: 'Every batch is measured against the customer drawing before shipping.' },

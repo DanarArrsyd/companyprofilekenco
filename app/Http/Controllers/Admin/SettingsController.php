@@ -85,8 +85,6 @@ class SettingsController extends Controller
             }
         }
 
-        $data['maintenance_mode'] = $request->boolean('maintenance_mode');
-
         $this->settings->setMany($data);
 
         if (array_key_exists('favicon', $data)) {

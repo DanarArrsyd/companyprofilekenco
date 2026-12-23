@@ -26,7 +26,6 @@ interface Settings {
     seo_default_meta_title: string | null; seo_default_meta_description: string | null; seo_default_og_image: string | null;
     seo_title_separator: string | null; seo_default_robots: string | null;
     seo_twitter_card_type: string | null; seo_twitter_username: string | null;
-    maintenance_mode: boolean;
 }
 
 const TABS = ['General', 'Branding', 'Contact', 'Social Media', 'SEO Defaults', 'System'] as const;
@@ -53,7 +52,6 @@ export default function Edit({ settings, translator }: { settings: Settings; tra
         seo_default_meta_title: string; seo_default_meta_description: string; seo_default_og_image: File | null; seo_default_og_image_path: string;
         seo_title_separator: string; seo_default_robots: string;
         seo_twitter_card_type: string; seo_twitter_username: string;
-        maintenance_mode: boolean;
     }>({
         _method: 'put',
         company_name: settings.company_name ?? '',
@@ -79,7 +77,6 @@ export default function Edit({ settings, translator }: { settings: Settings; tra
         seo_default_robots: settings.seo_default_robots ?? 'index,follow',
         seo_twitter_card_type: settings.seo_twitter_card_type ?? 'summary_large_image',
         seo_twitter_username: settings.seo_twitter_username ?? '',
-        maintenance_mode: settings.maintenance_mode,
     });
 
     const submit: FormEventHandler = (e) => {
@@ -239,47 +236,38 @@ export default function Edit({ settings, translator }: { settings: Settings; tra
                 )}
 
                 {tab === 'System' && (
-                    <>
-                        <FormSection title="System">
-                            <label className="flex items-center gap-2 text-sm text-slate-700">
-                                <input type="checkbox" checked={data.maintenance_mode} onChange={(e) => setData('maintenance_mode', e.target.checked)} className="rounded border-border" />
-                                Maintenance mode
-                            </label>
-                        </FormSection>
-
-                        <FormSection
-                            title="Machine translation"
-                            description="Azure Translator fills the other language when content is saved with auto-translate on. The key and region live in the server .env; deploy after changing them."
-                        >
-                            <div className="flex flex-wrap items-center gap-3">
-                                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${translator.configured ? 'bg-success/10 text-success' : 'bg-muted text-slate-700'}`}>
-                                    {translator.configured ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : <CircleOff className="h-3.5 w-3.5" aria-hidden="true" />}
-                                    {translator.configured ? 'Key configured' : 'Not configured'}
-                                </span>
-                                <span className="text-sm text-slate-700">
-                                    Region: <span className="font-medium text-foreground">{translator.region || 'not set (global resource)'}</span>
-                                </span>
-                            </div>
-                            <div>
-                                <Button
-                                    type="button"
-                                    variant="secondary"
-                                    size="sm"
-                                    disabled={testingTranslator}
-                                    onClick={() => router.post(route('admin.settings.translator-test'), {}, {
-                                        preserveScroll: true,
-                                        preserveState: true,
-                                        onStart: () => setTestingTranslator(true),
-                                        onFinish: () => setTestingTranslator(false),
-                                    })}
-                                >
-                                    <Languages className="mr-2 h-4 w-4" aria-hidden="true" />
-                                    {testingTranslator ? 'Testing…' : 'Test connection'}
-                                </Button>
-                                <FieldHint>Translates a sample sentence into Bahasa Indonesia and shows the result or Azure&apos;s reason for refusing.</FieldHint>
-                            </div>
-                        </FormSection>
-                    </>
+                    <FormSection
+                        title="Machine translation"
+                        description="Azure Translator fills the other language when content is saved with auto-translate on. The key and region live in the server .env; deploy after changing them."
+                    >
+                        <div className="flex flex-wrap items-center gap-3">
+                            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${translator.configured ? 'bg-success/10 text-success' : 'bg-muted text-slate-700'}`}>
+                                {translator.configured ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : <CircleOff className="h-3.5 w-3.5" aria-hidden="true" />}
+                                {translator.configured ? 'Key configured' : 'Not configured'}
+                            </span>
+                            <span className="text-sm text-slate-700">
+                                Region: <span className="font-medium text-foreground">{translator.region || 'not set (global resource)'}</span>
+                            </span>
+                        </div>
+                        <div>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                size="sm"
+                                disabled={testingTranslator}
+                                onClick={() => router.post(route('admin.settings.translator-test'), {}, {
+                                    preserveScroll: true,
+                                    preserveState: true,
+                                    onStart: () => setTestingTranslator(true),
+                                    onFinish: () => setTestingTranslator(false),
+                                })}
+                            >
+                                <Languages className="mr-2 h-4 w-4" aria-hidden="true" />
+                                {testingTranslator ? 'Testing…' : 'Test connection'}
+                            </Button>
+                            <FieldHint>Translates a sample sentence into Bahasa Indonesia and shows the result or Azure&apos;s reason for refusing.</FieldHint>
+                        </div>
+                    </FormSection>
                 )}
 
                 <FormActions>

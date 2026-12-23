@@ -19,7 +19,6 @@ test('authorized admin can update settings', function () {
     $response = $this->actingAs($user)->put(route('admin.settings.update'), [
         'company_name' => 'PT Kenco Manufactur Indonesia',
         'email' => 'hello@kenco.test',
-        'maintenance_mode' => false,
     ]);
 
     $response->assertRedirect();
