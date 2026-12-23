@@ -133,6 +133,12 @@
         --border: var(--color-gray-200);
     }
 
+    /* One heading face for the public site; body text stays Inter. :where()
+       keeps this weaker than utilities, so font-caveat headings still win. */
+    .public-site :where(h1, h2, h3) {
+        font-family: theme('fontFamily.montserrat');
+    }
+
     body {
         @apply bg-background text-foreground antialiased;
         font-feature-settings: 'cv11', 'ss01';
@@ -140,6 +146,31 @@
 }
 
 @layer components {
+    /* Certificate gallery: --sheet is one certificate's width; the padding lets
+       the first and last one reach the centre. */
+    .certificate-stage {
+        --sheet: min(70vw, 20rem);
+        padding-inline: calc(50% - var(--sheet) / 2);
+    }
+
+    @media (min-width: 1024px) {
+        .certificate-stage {
+            /* About half the screen high, so the name below stays in view on laptops. */
+            --sheet: clamp(15rem, 32vh, 22rem);
+        }
+    }
+
+    /* Keep wheel and touch scrolling inside the open certificate. */
+    .certificate-dialog:modal {
+        overscroll-behavior: contain;
+    }
+
+    .certificate-dialog::backdrop {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        background-color: rgb(var(--color-navy-950) / 0.8);
+    }
+
     /* Astra-matched scroll motion (astra.co.id, inspected 2026-09-24):
        opacity 0 + translateY(20%) -> resting, 600ms on the CSS `ease`
        curve, 140ms sibling stagger. Bidirectional: blocks fade out when

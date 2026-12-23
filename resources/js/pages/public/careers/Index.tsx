@@ -2,13 +2,13 @@ import { Link, router } from '@inertiajs/react';
 import { ArrowRight } from 'lucide-react';
 
 import { Pagination } from '@/components/admin/Pagination';
-import { SectionHeader } from '@/components/public/SectionHeader';
+import { PageIntro } from '@/components/public/PageIntro';
 import { SeoHead } from '@/components/public/SeoHead';
 import { revealClass, useInView } from '@/hooks/use-in-view';
 import { useLocale } from '@/hooks/use-locale';
 import PublicLayout from '@/layouts/PublicLayout';
 import { ResolvedSeo } from '@/types/cms';
-import { Container, Section } from '@/components/public/Section';
+import { Container } from '@/components/public/Section';
 
 interface VacancyRow {
     id: number; title: string; slug: string; department: string | null; location: string | null;
@@ -57,16 +57,13 @@ export default function Index({
         <PublicLayout>
             <SeoHead seo={seo} />
 
-            <Section className="border-b border-border" spacing="intro">
-                <SectionHeader
-                    as="h1"
-                    eyebrow={t('Join Our Team')}
-                    heading={t('Careers')}
-                    description={t('Open positions across our manufacturing operations.')}
-                />
-            </Section>
+            <PageIntro
+                breadcrumb={[{ label: t('Home'), href: '/' }, { label: t('Careers') }]}
+                heading={t('Careers')}
+                description={t('Open positions across our manufacturing operations.')}
+            />
 
-            <Container spacing="content">
+            <Container className="pb-12 md:pb-14 lg:pb-16">
                 {departments.length > 0 && (
                     <div className="mb-4 flex flex-wrap gap-2 border-b border-border pb-8">
                         <button

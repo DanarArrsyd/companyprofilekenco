@@ -91,6 +91,9 @@ Recommended:
 Inter
 ```
 
+Public headings (h1–h3) use Montserrat; body text and the admin use Inter.
+Caveat is reserved for the handwritten headings on /company.
+
 Suggested hierarchy:
 
 ```text
@@ -180,6 +183,14 @@ over:
 - strong shadow
 - large radius
 - decorative gradient
+
+## Page Openings and Shapes
+
+- Menus without a hero photo open with `PageIntro`: breadcrumb, one h1, one
+  sentence. No eyebrow label above the title.
+- Cards and photos: `rounded-lg`, thin border or none, no heavy shadow.
+- Text buttons keep the 6px radius; only icon buttons are fully round.
+- Menus differ in content and composition, never in type, buttons or opening.
 
 ## Photography
 

@@ -41,7 +41,7 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=caveat:400,500,600,700|inter:400,500,600,700|montserrat:400,700&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=caveat:400,500,600,700|inter:400,500,600,700|montserrat:400,600,700&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
         @routes(auth()->check() ? null : 'public', \Illuminate\Support\Facades\Vite::cspNonce())

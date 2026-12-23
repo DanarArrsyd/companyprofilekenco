@@ -64,7 +64,11 @@ export function PdfPagePreview({ url, name, fallback }: { url: string; name: str
             const context = canvas?.getContext('2d', { alpha: false });
             if (!canvas || !context) throw new Error('PDF canvas unavailable');
 
-            const viewport = page.getViewport({ scale: 1.2 });
+            // Fit the container, at the screen's own density so text stays sharp (2x is plenty).
+            const natural = page.getViewport({ scale: 1 });
+            const box = containerRef.current;
+            const fit = Math.min((box?.clientWidth || natural.width) / natural.width, (box?.clientHeight || natural.height) / natural.height);
+            const viewport = page.getViewport({ scale: fit * Math.min(window.devicePixelRatio || 1, 2) });
             canvas.width = Math.ceil(viewport.width);
             canvas.height = Math.ceil(viewport.height);
             renderTask = page.render({ canvas, canvasContext: context, viewport });
@@ -84,7 +88,7 @@ export function PdfPagePreview({ url, name, fallback }: { url: string; name: str
     return (
         <div ref={containerRef} role="img" aria-label={t('PDF preview of :name', { name })} className="flex h-full w-full items-center justify-center overflow-hidden">
             {status === 'loading' && <span className="text-caption font-semibold uppercase tracking-[0.12em] text-muted-foreground">{t('Loading PDF preview')}</span>}
-            {status === 'error' ? fallback : <canvas ref={canvasRef} aria-hidden="true" className={status === 'ready' ? 'block max-h-full max-w-full border border-border' : 'hidden'} />}
+            {status === 'error' ? fallback : <canvas ref={canvasRef} aria-hidden="true" className={status === 'ready' ? 'block max-h-full max-w-full' : 'hidden'} />}
         </div>
     );
 }

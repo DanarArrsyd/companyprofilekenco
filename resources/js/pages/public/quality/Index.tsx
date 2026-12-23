@@ -1,11 +1,11 @@
 import { ImagePlaceholder } from '@/components/public/ImagePlaceholder';
-import { SectionHeader } from '@/components/public/SectionHeader';
+import { PageIntro } from '@/components/public/PageIntro';
 import { SeoHead } from '@/components/public/SeoHead';
 import { revealClass, useInView } from '@/hooks/use-in-view';
 import { useLocale } from '@/hooks/use-locale';
 import PublicLayout from '@/layouts/PublicLayout';
 import { ResolvedSeo } from '@/types/cms';
-import { Container, Section } from '@/components/public/Section';
+import { Container } from '@/components/public/Section';
 import { IMAGE_SIZES, responsiveImage } from '@/lib/responsive-image';
 
 interface QualityRow {
@@ -42,14 +42,11 @@ export default function Index({ items, seo }: { items: QualityRow[]; seo: Resolv
         <PublicLayout>
             <SeoHead seo={seo} />
 
-            <Section className="border-b border-border" spacing="intro">
-                <SectionHeader
-                    as="h1"
-                    eyebrow={t('Quality')}
-                    heading={t('Built on a formal quality system')}
-                    description={t('Every production run is inspected against documented process controls.')}
-                />
-            </Section>
+            <PageIntro
+                breadcrumb={[{ label: t('Home'), href: '/' }, { label: t('Quality') }]}
+                heading={t('Built on a formal quality system')}
+                description={t('Every production run is inspected against documented process controls.')}
+            />
 
             <Container className="divide-y divide-border">
                 {items.length === 0 ? (
