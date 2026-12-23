@@ -49,9 +49,6 @@ class SettingsService
             'seo_twitter_card_type' => 'string',
             'seo_twitter_username' => 'string',
         ],
-        'system' => [
-            'maintenance_mode' => 'bool',
-        ],
     ];
 
     public function all(): array
