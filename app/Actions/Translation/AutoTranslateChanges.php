@@ -153,7 +153,8 @@ class AutoTranslateChanges
      */
     private static function locales(mixed $raw): array
     {
-        if ($raw === null || $raw === '') {
+        // '[]' is an emptied locale map, never text to translate.
+        if ($raw === null || $raw === '' || $raw === '[]') {
             return [];
         }
 
