@@ -18,6 +18,9 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['title', 'slug', 'page_type', 'status', 'published_at', 'created_by', 'updated_by'])]
 class Page extends Model
 {
+    /** Public pages live under /company (see Public\PageController), so their slug carries the prefix. */
+    public const SLUG_PREFIX = 'company/';
+
     use HasAuditedBy, HasFactory, HasLocalizedContent, HasPublishingLifecycle, HasSeoMetadata, SoftDeletes;
 
     /** @var list<string> CMS text stored per locale (see HasLocalizedContent). */

@@ -41,7 +41,7 @@ test('admin can create a page', function () {
     ]);
 
     $response->assertRedirect();
-    $this->assertDatabaseHas('pages', ['title->en' => 'About Us', 'slug' => 'about-us']);
+    $this->assertDatabaseHas('pages', ['title->en' => 'About Us', 'slug' => 'company/about-us']);
 });
 
 test('admin can update a page', function () {
@@ -111,4 +111,40 @@ test('deleting a page soft deletes it and it can be restored', function () {
     $this->actingAs($user)->post(route('admin.pages.restore', $page->id))->assertRedirect();
 
     expect($page->fresh()->trashed())->toBeFalse();
+});
+
+test('a page created in the CMS is reachable at its public address', function (array $input, string $slug) {
+    $this->actingAs(createPageAdmin(['pages.create', 'pages.update']))
+        ->post(route('admin.pages.store'), ['title' => 'Our Sustainability', 'status' => 'published', 'seo' => [], ...$input])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('pages', ['slug' => $slug]);
+    $this->get("/{$slug}")->assertOk()->assertInertia(fn ($page) => $page->component('public/Page')->where('page.title', 'Our Sustainability'));
+    $this->get("/en/{$slug}")->assertOk();
+    expect($this->get('/sitemap.xml')->getContent())->toContain(url("/{$slug}").'</loc>');
+})->with([
+    'slug from the title' => [[], 'company/our-sustainability'],
+    'typed slug' => [['slug' => 'green-factory'], 'company/green-factory'],
+    'typed with the prefix' => [['slug' => 'company/green-factory'], 'company/green-factory'],
+]);
+
+test('page slugs that cannot be served are rejected', function (string $slug) {
+    $this->actingAs(createPageAdmin(['pages.create', 'pages.update']))
+        ->post(route('admin.pages.store'), ['title' => 'Page', 'slug' => $slug, 'status' => 'draft', 'seo' => []])
+        ->assertSessionHasErrors('slug');
+})->with(['company', 'vision-mission', 'Not A Slug', 'a/b']);
+
+test('pages saved before the prefix move to their public address', function () {
+    $broken = Page::factory()->published()->create(['slug' => 'sustainability']);
+    $company = Page::factory()->published()->create(['slug' => 'company']);
+    $taken = Page::factory()->create(['slug' => 'company/history']);
+    $clash = Page::factory()->create(['slug' => 'history']);
+
+    (require database_path('migrations/2026_12_23_000001_prefix_cms_page_slugs_with_company.php'))->up();
+
+    expect($broken->fresh()->slug)->toBe('company/sustainability')
+        ->and($company->fresh()->slug)->toBe('company')
+        ->and($taken->fresh()->slug)->toBe('company/history')
+        ->and($clash->fresh()->slug)->toBe('company/history-1');
+    $this->get('/company/sustainability')->assertOk();
 });

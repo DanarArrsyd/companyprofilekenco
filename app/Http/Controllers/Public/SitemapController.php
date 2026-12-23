@@ -40,11 +40,12 @@ class SitemapController extends Controller
         // /company is now the single merged page (About, Vision & Mission,
         // Facilities all live there as sections) — the old
         // company/vision-mission slug 301-redirects and is never its own
-        // sitemap entry.
+        // sitemap entry. Pages created in the CMS are served at /company/{slug}.
         Page::query()
             ->standard()
             ->published()
-            ->where('slug', 'company')
+            ->where(fn ($q) => $q->where('slug', 'company')->orWhere('slug', 'like', Page::SLUG_PREFIX.'%'))
+            ->where('slug', '!=', 'company/vision-mission')
             ->get(['slug', 'updated_at'])
             ->each(fn (Page $page) => $urls->push($this->entry(url("/{$page->slug}"), $page->updated_at)));
 

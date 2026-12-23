@@ -4,7 +4,9 @@ namespace App\Http\Requests\Admin\Page;
 
 use App\Enums\ContentStatus;
 use App\Http\Requests\Concerns\ValidatesTranslations;
+use App\Models\Page;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
@@ -17,13 +19,25 @@ class StorePageRequest extends FormRequest
         return true;
     }
 
+    /** Admins type the last part of the address ("sustainability"); the page is served at /company/sustainability. */
+    protected function prepareForValidation(): void
+    {
+        $slug = $this->input('slug');
+
+        if (is_string($slug) && trim($slug) !== '') {
+            $this->merge(['slug' => Page::SLUG_PREFIX.Str::after(trim($slug), Page::SLUG_PREFIX)]);
+        }
+    }
+
     public function rules(): array
     {
         $rules = [
             'title' => ['required', 'string', 'max:255'],
             'slug' => [
                 'nullable', 'string', 'max:255',
-                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+                'regex:#^company/[a-z0-9]+(?:-[a-z0-9]+)*$#',
+                // /company is the merged company page and /company/vision-mission redirects to it.
+                Rule::notIn(['company/company', 'company/vision-mission']),
                 Rule::unique('pages', 'slug'),
             ],
             'status' => ['required', new Enum(ContentStatus::class)],
