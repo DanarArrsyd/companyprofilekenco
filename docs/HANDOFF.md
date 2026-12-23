@@ -7,6 +7,7 @@ Branch `fix/security-deps-super-admin-guard` (not pushed or deployed):
 - 606f383 fix(users): keep at least one active Super Admin
 - 7448de2 build(deps): patch PHP security advisories
 - 4074ac7 build(deps): patch npm security advisories
+- 9832e30 fix(users): serialize Super Admin changes with a role lock
 ## In progress
 - Nothing.
 ## Next step
