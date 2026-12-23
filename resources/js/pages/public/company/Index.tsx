@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 
 import { AboutHero, AboutHeroContent } from '@/components/public/AboutHero';
-import { FacilityFeature, FacilityFeatureItem } from '@/components/public/FacilityFeature';
+import type { FacilityFeatureItem } from '@/components/public/FacilityFeature';
+import { FacilityPlant } from '@/components/public/FacilityPlant';
 import { SectionHeader } from '@/components/public/SectionHeader';
 import { SectionRenderer } from '@/components/public/SectionRenderer';
 import { SeoHead } from '@/components/public/SeoHead';
-import { revealClass, useInView } from '@/hooks/use-in-view';
 import { useLocale } from '@/hooks/use-locale';
 import PublicLayout from '@/layouts/PublicLayout';
 import { CmsPage, ResolvedSeo } from '@/types/cms';
@@ -18,16 +18,6 @@ const ABOUT_HERO_DEFAULTS: AboutHeroContent = {
     highlight: 'Focused on manufacturing solutions that are efficient, high-quality, and tailored to customer needs.',
     image: null,
 };
-
-function FacilityRow({ facility }: { facility: FacilityFeatureItem }) {
-    const { ref, inView } = useInView<HTMLDivElement>();
-
-    return (
-        <div ref={ref} className={revealClass(inView)}>
-            <FacilityFeature facility={facility} maxMachines={12} showLink={false} />
-        </div>
-    );
-}
 
 /**
  * /company — About, Vision & Mission (with Operating Values) and Facilities
@@ -107,8 +97,8 @@ export default function CompanyIndex({
                 {facilities.length === 0 ? (
                     <p className="mt-12 text-small text-muted-foreground md:mt-16">{t('No facilities published yet.')}</p>
                 ) : (
-                    <div data-reveal-group className="mt-12 space-y-16 md:mt-16">
-                        {facilities.map((facility) => <FacilityRow key={facility.id} facility={facility} />)}
+                    <div className="mt-12 space-y-16 md:mt-16 md:space-y-24">
+                        {facilities.map((facility) => <FacilityPlant key={facility.id} facility={facility} />)}
                     </div>
                 )}
             </Section>

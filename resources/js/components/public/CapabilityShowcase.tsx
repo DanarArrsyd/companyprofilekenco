@@ -68,8 +68,8 @@ function CapabilityCard({ item, index }: { item: CapabilityCardItem; index: numb
 }
 
 /**
- * "Manufacturing Capabilities" (user reference 2026-10-04), shared by the
- * homepage section and /capabilities: a large heading and intro, then one
+ * "Manufacturing Capabilities" on the homepage (user reference 2026-10-04;
+ * /capabilities has its own panels): a large heading and intro, then one
  * portrait card per capability — the photo slowly drifting (Ken Burns),
  * a dark gradient carrying the name and summary, the whole card linking to
  * the capability. Four across on desktop, two on tablets, and a swipeable
