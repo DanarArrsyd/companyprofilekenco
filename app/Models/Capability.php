@@ -67,4 +67,31 @@ class Capability extends Model
             ->orderBy('id')
             ->get(['id', 'name', 'slug', 'summary', 'featured_image']);
     }
+
+    /**
+     * The other published capabilities, linked at the end of a detail page.
+     *
+     * @return Collection<int, self>
+     */
+    public function otherPublished(): Collection
+    {
+        return static::query()
+            ->published()
+            ->whereKeyNot($this->getKey())
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get(['id', 'name', 'slug']);
+    }
+
+    /**
+     * What the detail page shows, for the public page and the draft preview
+     * alike. Unpublished machines stay attached but never show publicly.
+     */
+    public function loadPublicDetail(): static
+    {
+        return $this->load([
+            'steps',
+            'machines' => fn ($query) => $query->active()->orderBy('sort_order'),
+        ]);
+    }
 }

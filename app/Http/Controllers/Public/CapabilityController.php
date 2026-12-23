@@ -28,13 +28,9 @@ class CapabilityController extends Controller
     {
         $capability = Capability::query()
             ->published()
-            ->with([
-                'steps' => fn ($q) => $q->orderBy('sort_order'),
-                // Unpublished machines stay attached but never show publicly.
-                'machines' => fn ($q) => $q->active()->orderBy('sort_order'),
-            ])
             ->where('slug', $slug)
-            ->firstOrFail();
+            ->firstOrFail()
+            ->loadPublicDetail();
 
         $breadcrumb = [
             ['label' => __('Capabilities'), 'href' => '/capabilities'],
@@ -45,6 +41,7 @@ class CapabilityController extends Controller
 
         return Inertia::render('public/capabilities/Show', [
             'capability' => $capability,
+            'others' => $capability->otherPublished(),
             'seo' => $seo,
             'breadcrumb' => $breadcrumb,
             'schema' => [
