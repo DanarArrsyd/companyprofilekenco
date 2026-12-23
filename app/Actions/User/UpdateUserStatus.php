@@ -20,28 +20,22 @@ class UpdateUserStatus
      */
     public function handle(User $actor, User $target, UserStatus $status): User
     {
-        if ($status === UserStatus::Suspended) {
-            if ($actor->is($target)) {
-                throw ValidationException::withMessages(['status' => 'You cannot suspend your own account.']);
+        return $target->withSuperAdminLock(function () use ($actor, $target, $status) {
+            if ($status === UserStatus::Suspended) {
+                if ($actor->is($target)) {
+                    throw ValidationException::withMessages(['status' => 'You cannot suspend your own account.']);
+                }
+
+                if ($target->isLastActiveSuperAdmin()) {
+                    throw ValidationException::withMessages(['status' => 'The system must keep at least one active Super Admin.']);
+                }
             }
 
-            if ($target->hasRole('Super Admin') && $this->otherActiveSuperAdmins($target) === 0) {
-                throw ValidationException::withMessages(['status' => 'The system must keep at least one active Super Admin.']);
-            }
-        }
+            $target->update(['status' => $status]);
 
-        $target->update(['status' => $status]);
+            $this->activityLog->record('user.status_updated', $target, ['name' => $target->name, 'status' => $status->value]);
 
-        $this->activityLog->record('user.status_updated', $target, ['name' => $target->name, 'status' => $status->value]);
-
-        return $target->fresh();
-    }
-
-    private function otherActiveSuperAdmins(User $excluding): int
-    {
-        return User::role('Super Admin')
-            ->where('status', UserStatus::Active)
-            ->where('id', '!=', $excluding->id)
-            ->count();
+            return $target->fresh();
+        });
     }
 }

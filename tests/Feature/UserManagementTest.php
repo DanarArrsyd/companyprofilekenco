@@ -119,3 +119,64 @@ test('admin can generate a temporary password for a user', function () {
     $response->assertRedirect();
     expect($target->fresh()->password)->not->toBe($originalHash);
 });
+
+test('the last active super admin cannot lose the super admin role', function () {
+    $lastSuperAdmin = createUserAdmin();
+    $lastSuperAdmin->assignRole('Super Admin');
+    // A suspended Super Admin cannot log in, so it does not count as a backup.
+    User::factory()->create(['status' => UserStatus::Suspended])->assignRole('Super Admin');
+
+    $response = $this->actingAs($lastSuperAdmin)->put(route('admin.users.update', $lastSuperAdmin), [
+        'name' => 'Changed Name',
+        'email' => $lastSuperAdmin->email,
+        'roles' => [],
+    ]);
+
+    $response->assertSessionHasErrors('roles');
+    expect($lastSuperAdmin->fresh()->hasRole('Super Admin'))->toBeTrue()
+        ->and($lastSuperAdmin->fresh()->name)->not->toBe('Changed Name');
+});
+
+test('the last active super admin can still be edited while keeping the role', function () {
+    $lastSuperAdmin = createUserAdmin();
+    $lastSuperAdmin->assignRole('Super Admin');
+
+    $this->actingAs($lastSuperAdmin)->put(route('admin.users.update', $lastSuperAdmin), [
+        'name' => 'Changed Name',
+        'email' => $lastSuperAdmin->email,
+        'roles' => ['Super Admin'],
+    ])->assertSessionHasNoErrors();
+
+    expect($lastSuperAdmin->fresh()->name)->toBe('Changed Name');
+});
+
+test('a super admin can lose the role while another active one remains', function () {
+    $first = createUserAdmin();
+    $first->assignRole('Super Admin');
+    $second = User::factory()->create();
+    $second->assignRole('Super Admin');
+
+    $this->actingAs($first)->put(route('admin.users.update', $second), [
+        'name' => $second->name,
+        'email' => $second->email,
+        'roles' => [],
+    ])->assertSessionHasNoErrors();
+
+    expect($second->fresh()->hasRole('Super Admin'))->toBeFalse();
+});
+
+test('super admin changes are checked against fresh data', function () {
+    $target = createUserAdmin();
+    $target->assignRole('Super Admin');
+    $other = User::factory()->create();
+    $other->assignRole('Super Admin');
+    $target->load('roles');
+
+    // Another request demotes the other Super Admin and renames the target after it was loaded.
+    $other->syncRoles([]);
+    User::whereKey($target->id)->update(['name' => 'Renamed Elsewhere']);
+
+    $seen = $target->withSuperAdminLock(fn () => [$target->name, $target->isLastActiveSuperAdmin()]);
+
+    expect($seen)->toBe(['Renamed Elsewhere', true]);
+});
