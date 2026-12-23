@@ -39,6 +39,13 @@ trait HasLocalizedContent
             foreach ($model->getTranslatableAttributes() as $key) {
                 $raw = $model->getAttributes()[$key] ?? null;
 
+                // What spatie stores once the last translation is removed.
+                if ($raw === '[]') {
+                    $model->attributes[$key] = null;
+
+                    continue;
+                }
+
                 if (! is_string($raw) || ! str_starts_with($raw, '{')) {
                     continue;
                 }
