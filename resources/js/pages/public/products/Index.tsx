@@ -2,12 +2,12 @@ import { router } from '@inertiajs/react';
 
 import { Pagination } from '@/components/admin/Pagination';
 import { ProductShowcase, ProductShowcaseItem } from '@/components/public/ProductShowcase';
-import { SectionHeader } from '@/components/public/SectionHeader';
+import { PageIntro } from '@/components/public/PageIntro';
 import { SeoHead } from '@/components/public/SeoHead';
 import { useLocale } from '@/hooks/use-locale';
 import PublicLayout from '@/layouts/PublicLayout';
 import { ResolvedSeo } from '@/types/cms';
-import { Container, Section } from '@/components/public/Section';
+import { Container } from '@/components/public/Section';
 
 export default function Index({
     products, categories, filters, seo,
@@ -22,16 +22,13 @@ export default function Index({
         <PublicLayout>
             <SeoHead seo={seo} />
 
-            <Section className="border-b border-border" spacing="intro">
-                <SectionHeader
-                    as="h1"
-                    eyebrow={t('What We Make')}
-                    heading={t('Products')}
-                    description={t('Precision components produced for our manufacturing partners.')}
-                />
-            </Section>
+            <PageIntro
+                breadcrumb={[{ label: t('Home'), href: '/' }, { label: t('Products') }]}
+                heading={t('Products')}
+                description={t('Precision components produced for our manufacturing partners.')}
+            />
 
-            <Container spacing="content">
+            <Container className="pb-12 md:pb-14 lg:pb-16">
                 {categories.length > 0 && (
                     <div className="mb-10 flex flex-wrap gap-2 border-b border-border pb-8">
                         <button
