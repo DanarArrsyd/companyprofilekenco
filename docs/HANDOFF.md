@@ -13,6 +13,7 @@ PR #2 `fix/media-pages-settings` and PR #3 `feat/public-redesign-phase-1`, merge
 - 010fc01 fix(media): keep format on replace and store phone photos upright
 - 07a7794 fix(settings): remove the maintenance switch that did nothing
 - 2f569f0 fix(pages): serve pages created in the CMS
+- PR #4 `fix/empty-translation-titles`: capability pages titled `[]`; merged and on staging 2026-12-23, not yet on production.
 ## In progress
 - Nothing.
 ## Next step
