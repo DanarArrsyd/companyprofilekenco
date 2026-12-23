@@ -164,3 +164,19 @@ test('a super admin can lose the role while another active one remains', functio
 
     expect($second->fresh()->hasRole('Super Admin'))->toBeFalse();
 });
+
+test('super admin changes are checked against fresh data', function () {
+    $target = createUserAdmin();
+    $target->assignRole('Super Admin');
+    $other = User::factory()->create();
+    $other->assignRole('Super Admin');
+    $target->load('roles');
+
+    // Another request demotes the other Super Admin and renames the target after it was loaded.
+    $other->syncRoles([]);
+    User::whereKey($target->id)->update(['name' => 'Renamed Elsewhere']);
+
+    $seen = $target->withSuperAdminLock(fn () => [$target->name, $target->isLastActiveSuperAdmin()]);
+
+    expect($seen)->toBe(['Renamed Elsewhere', true]);
+});

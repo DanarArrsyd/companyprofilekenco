@@ -18,21 +18,23 @@ class UpdateUser
      */
     public function handle(User $user, array $data): User
     {
-        $roles = $data['roles'] ?? [];
+        return $user->withSuperAdminLock(function () use ($user, $data) {
+            $roles = $data['roles'] ?? [];
 
-        if (! in_array('Super Admin', $roles, true) && $user->isLastActiveSuperAdmin()) {
-            throw ValidationException::withMessages(['roles' => 'The system must keep at least one active Super Admin.']);
-        }
+            if (! in_array('Super Admin', $roles, true) && $user->isLastActiveSuperAdmin()) {
+                throw ValidationException::withMessages(['roles' => 'The system must keep at least one active Super Admin.']);
+            }
 
-        $user->update([
-            'name' => $data['name'],
-            'email' => $data['email'],
-        ]);
+            $user->update([
+                'name' => $data['name'],
+                'email' => $data['email'],
+            ]);
 
-        $user->syncRoles($roles);
+            $user->syncRoles($roles);
 
-        $this->activityLog->record('user.updated', $user, ['name' => $user->name, 'email' => $user->email]);
+            $this->activityLog->record('user.updated', $user, ['name' => $user->name, 'email' => $user->email]);
 
-        return $user->fresh();
+            return $user->fresh();
+        });
     }
 }

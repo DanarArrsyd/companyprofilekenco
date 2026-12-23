@@ -52,14 +52,16 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        if ($user->isLastActiveSuperAdmin()) {
-            // Reported on the password field, the only one in the delete dialog.
-            throw ValidationException::withMessages(['password' => 'The system must keep at least one active Super Admin.']);
-        }
+        $user->withSuperAdminLock(function () use ($user) {
+            if ($user->isLastActiveSuperAdmin()) {
+                // Reported on the password field, the only one in the delete dialog.
+                throw ValidationException::withMessages(['password' => 'The system must keep at least one active Super Admin.']);
+            }
 
-        Auth::logout();
+            Auth::logout();
 
-        $user->delete();
+            $user->delete();
+        });
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
