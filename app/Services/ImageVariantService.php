@@ -146,12 +146,8 @@ class ImageVariantService
     private function read(string $fullPath): ?\GdImage
     {
         try {
-            $image = match (strtolower(pathinfo($fullPath, PATHINFO_EXTENSION))) {
-                'jpg', 'jpeg' => @imagecreatefromjpeg($fullPath),
-                'png' => @imagecreatefrompng($fullPath),
-                'webp' => @imagecreatefromwebp($fullPath),
-                default => false,
-            };
+            // By content, not extension: older in-place replacements left e.g. PNG bytes at a .webp path.
+            $image = @imagecreatefromstring((string) file_get_contents($fullPath));
         } catch (\Throwable) {
             return null;
         }

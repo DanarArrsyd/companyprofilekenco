@@ -23,7 +23,7 @@ class CreatePage
     {
         $slug = trim($data['slug'] ?? '') !== ''
             ? $data['slug']
-            : SlugGenerator::unique('pages', $data['title']);
+            : SlugGenerator::unique('pages', $data['title'], prefix: Page::SLUG_PREFIX);
 
         return DB::transaction(function () use ($data, $slug) {
             $page = Page::create([

@@ -80,7 +80,6 @@ class UpdateSettingsRequest extends FormRequest
             'seo_twitter_card_type' => ['nullable', Rule::in(['summary_large_image', 'summary'])],
             'seo_twitter_username' => ['nullable', 'string', 'max:50'],
 
-            'maintenance_mode' => ['boolean'],
         ];
     }
 }
