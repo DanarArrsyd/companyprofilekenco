@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -50,6 +51,11 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        if ($user->isLastActiveSuperAdmin()) {
+            // Reported on the password field, the only one in the delete dialog.
+            throw ValidationException::withMessages(['password' => 'The system must keep at least one active Super Admin.']);
+        }
 
         Auth::logout();
 

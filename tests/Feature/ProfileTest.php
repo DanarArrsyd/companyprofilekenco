@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Spatie\Permission\Models\Role;
 
 test('profile page is displayed', function () {
     $user = User::factory()->create();
@@ -82,4 +83,30 @@ test('correct password must be provided to delete account', function () {
         ->assertRedirect('/admin/profile');
 
     $this->assertNotNull($user->fresh());
+});
+
+test('the last active super admin cannot delete their account', function () {
+    Role::findOrCreate('Super Admin', 'web');
+    $user = User::factory()->create();
+    $user->assignRole('Super Admin');
+
+    $this->actingAs($user)
+        ->delete('/admin/profile', ['password' => 'password'])
+        ->assertSessionHasErrors('password');
+
+    $this->assertAuthenticatedAs($user);
+    $this->assertNotNull($user->fresh());
+});
+
+test('a super admin can delete their account while another active one remains', function () {
+    Role::findOrCreate('Super Admin', 'web');
+    $user = User::factory()->create();
+    $user->assignRole('Super Admin');
+    User::factory()->create()->assignRole('Super Admin');
+
+    $this->actingAs($user)
+        ->delete('/admin/profile', ['password' => 'password'])
+        ->assertSessionHasNoErrors();
+
+    $this->assertNull($user->fresh());
 });

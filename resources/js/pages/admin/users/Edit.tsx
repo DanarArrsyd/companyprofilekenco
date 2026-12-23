@@ -78,6 +78,7 @@ export default function Edit({ user, roles, isSelf }: { user: UserDetail; roles:
                                 </label>
                             ))}
                         </div>
+                        {errors.roles && <p role="alert" className="text-sm text-danger">{errors.roles}</p>}
                     </FormSection>
 
                     <FormActions>

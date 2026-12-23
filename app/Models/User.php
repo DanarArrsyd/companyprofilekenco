@@ -49,4 +49,17 @@ class User extends Authenticatable
     {
         return $this->status === UserStatus::Active;
     }
+
+    /**
+     * Whether suspending, demoting or deleting this user would leave the
+     * CMS without an active Super Admin.
+     */
+    public function isLastActiveSuperAdmin(): bool
+    {
+        return $this->hasRole('Super Admin')
+            && self::role('Super Admin')
+                ->where('status', UserStatus::Active)
+                ->whereKeyNot($this->getKey())
+                ->doesntExist();
+    }
 }

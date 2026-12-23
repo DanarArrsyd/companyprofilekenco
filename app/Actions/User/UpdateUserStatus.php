@@ -25,7 +25,7 @@ class UpdateUserStatus
                 throw ValidationException::withMessages(['status' => 'You cannot suspend your own account.']);
             }
 
-            if ($target->hasRole('Super Admin') && $this->otherActiveSuperAdmins($target) === 0) {
+            if ($target->isLastActiveSuperAdmin()) {
                 throw ValidationException::withMessages(['status' => 'The system must keep at least one active Super Admin.']);
             }
         }
@@ -35,13 +35,5 @@ class UpdateUserStatus
         $this->activityLog->record('user.status_updated', $target, ['name' => $target->name, 'status' => $status->value]);
 
         return $target->fresh();
-    }
-
-    private function otherActiveSuperAdmins(User $excluding): int
-    {
-        return User::role('Super Admin')
-            ->where('status', UserStatus::Active)
-            ->where('id', '!=', $excluding->id)
-            ->count();
     }
 }
