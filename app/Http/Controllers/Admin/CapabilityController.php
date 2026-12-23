@@ -114,10 +114,9 @@ class CapabilityController extends Controller
 
     public function preview(Capability $capability, SeoService $seo): Response
     {
-        $capability->load(['steps', 'machines:id,name']);
-
         return Inertia::render('public/capabilities/Show', [
-            'capability' => $capability,
+            'capability' => $capability->loadPublicDetail(),
+            'others' => $capability->otherPublished(),
             'seo' => $seo->preview($capability->name),
             'breadcrumb' => [['label' => 'Capabilities', 'href' => '/capabilities'], ['label' => $capability->name]],
             'preview' => true,

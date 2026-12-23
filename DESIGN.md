@@ -192,6 +192,8 @@ over:
 - Text buttons keep the 6px radius; only icon buttons are fully round.
 - Menus differ in content and composition, never in type, buttons or opening.
 
+Capabilities pages open on photos instead: `CapabilityPanel` gives each process one screen (85svh desktop, 80svh below 1024px). CMS photos are portrait, so on desktop they fill the right 58% and fade into `navy-950`; on smaller screens they fill the panel behind a navy text base. The photo always sits on the right, never alternating. Equipment is shown as large unit counts through `MachineFigures`, on capability details and under each facility.
+
 ## Photography
 
 Use real corporate/manufacturing images whenever possible.

@@ -10,20 +10,21 @@ export interface BreadcrumbItem {
 }
 
 /**
- * Public breadcrumb — not wired into any page yet in Phase 9B, but
- * production-ready for 9C/9D: schema-ready (BreadcrumbList itemscope
- * markup) and keyboard/screen-reader accessible via a labeled <nav>.
+ * Public breadcrumb: BreadcrumbList itemscope markup inside a labeled <nav>.
+ * `inverse` is for navy panels.
  */
-export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
+export function Breadcrumb({ items, tone = 'default' }: { items: BreadcrumbItem[]; tone?: 'default' | 'inverse' }) {
     const { localize, t } = useLocale();
     if (items.length === 0) return null;
+
+    const inverse = tone === 'inverse';
 
     return (
         <nav aria-label={t('Breadcrumb')} className="text-small">
             <ol
                 itemScope
                 itemType="https://schema.org/BreadcrumbList"
-                className="flex flex-wrap items-center gap-1.5 text-muted-foreground"
+                className={`flex flex-wrap items-center gap-1.5 ${inverse ? 'text-white/75' : 'text-muted-foreground'}`}
             >
                 {items.map((item, index) => {
                     const position = index + 1;
@@ -39,11 +40,11 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
                                 className="flex items-center"
                             >
                                 {item.href && !isLast ? (
-                                    <Link href={localize(item.href)} itemProp="item" className="hover:text-navy-900">
+                                    <Link href={localize(item.href)} itemProp="item" className={inverse ? 'hover:text-white' : 'hover:text-navy-900'}>
                                         <span itemProp="name">{item.label}</span>
                                     </Link>
                                 ) : (
-                                    <span itemProp="name" aria-current={isLast ? 'page' : undefined} className={isLast ? 'text-foreground' : undefined}>
+                                    <span itemProp="name" aria-current={isLast ? 'page' : undefined} className={isLast ? (inverse ? 'text-white' : 'text-foreground') : undefined}>
                                         {item.label}
                                     </span>
                                 )}
